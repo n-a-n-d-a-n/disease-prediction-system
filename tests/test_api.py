@@ -1,4 +1,6 @@
 """Exercise Flask without loading a serialized model or sending mail."""
+import csv
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 
@@ -19,6 +21,14 @@ class ApiTests(unittest.TestCase):
         self.assertIn("itching", features)
         self.assertNotIn("prognosis", features)
         self.assertFalse(any(name.startswith("Unnamed:") for name in features))
+
+    def test_saved_feature_schema(self):
+        path = Path(api.BASE_DIR) / "outputs" / "feature_columns.csv"
+        with path.open(encoding="utf-8-sig", newline="") as stream:
+            reader = csv.reader(stream)
+            next(reader)  # column header
+            expected = [row[0] for row in reader]
+        self.assertEqual(api.feature_cols, expected)
 
     def test_missing_model(self):
         with patch.object(api, "model", None):

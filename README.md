@@ -38,7 +38,16 @@ This system takes symptom inputs from a user and predicts the most likely diseas
 
 ## Evaluation
 
-This is a classroom classification exercise. The reported scores describe this dataset only and do not establish clinical accuracy. Check for duplicate symptom patterns across splits before interpreting the results.
+This is a classroom classification exercise. The reported scores describe this dataset only and do not establish clinical accuracy. The 4,920 training rows contain only 304 distinct symptom patterns after removing the target and empty columns. A random row split can put identical inputs on both sides. For a stronger evaluation, group by symptom pattern before splitting and report performance on unseen groups.
+
+Reproduce the counts from the repository root after installing dependencies.
+
+```python
+import pandas as pd
+
+features = pd.read_csv("data/Training.csv").dropna(axis=1, how="all").drop(columns=["prognosis"])
+print(features.shape, len(features.drop_duplicates()))  # (4920, 132) 304
+```
 
 ### Benchmark Results
 
@@ -60,12 +69,9 @@ See the [recorded metrics](outputs/model_comparison.csv) for cross-validation me
 
 From the repository root, use Python 3.12 and activate a fresh virtual environment.
 
+Create the environment with `python -m venv .venv`. Activate it with `.\.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` in Bash. Then run
+
 ```sh
-python -m venv .venv
-# Windows PowerShell
-.\.venv\Scripts\Activate.ps1
-# macOS or Linux
-# source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests
 python -m flask --app predict_logic run --host 127.0.0.1
