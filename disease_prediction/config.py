@@ -1,6 +1,6 @@
 # config.py
 CONFIG = {
-    "DATA_PATH": "Training.csv",
+    "DATA_PATH": "data/Training.csv",
     "TARGET_COL": "prognosis",
     "TEST_SIZE": 0.2,
     "RANDOM_STATE": 42,

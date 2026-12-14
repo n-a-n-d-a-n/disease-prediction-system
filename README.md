@@ -1,9 +1,9 @@
-﻿# 🏥 Disease Prediction System using Machine Learning
+# 🏥 Disease Prediction System using Machine Learning
 
 > Predict diseases from symptoms using a trained Random Forest model, served via a Flask web application.
 
 ![Python](https://img.shields.io/badge/Python-3.10+-blue?style=flat-square&logo=python)
-![Flask](https://img.shields.io/badge/Flask-2.x-black?style=flat-square&logo=flask)
+![Flask](https://img.shields.io/badge/Flask-3.x-black?style=flat-square&logo=flask)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-orange?style=flat-square&logo=scikit-learn)
 ![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
 
@@ -28,48 +28,17 @@ This system takes symptom inputs from a user and predicts the most likely diseas
 
 ---
 
-## 🗂️ Project Structure
+## Repository guide
 
-```
-disease-prediction-system/
-├── base_app.py               # Main Flask application entry point
-├── endpoint.py               # API route definitions
-├── predict_logic.py          # Core prediction logic
-├── streamlit_app.py          # Standalone Streamlit version
-├── requirements.txt          # Python dependencies
-│
-├── templates/                # Jinja2 HTML templates
-│   ├── index.html
-│   ├── dashboard.html
-│   └── about.html
-│
-├── static/                   # CSS, JS, images
-├── disease_prediction/       # Model training scripts & saved models
-├── outputs/                  # Model output files
-│
-├── Training.csv              # Training dataset
-├── Testing.csv               # Testing dataset
-├── dataset.csv               # Raw dataset
-├── Symptom-severity.csv      # Symptom severity scores
-├── symptom_Description.csv   # Symptom descriptions
-├── symptom_precaution.csv    # Recommended precautions per disease
-│
-├── main.ipynb                # Exploratory notebook & model training
-└── models_comparison.md      # Benchmarking results across all models
-```
+- `predict_logic.py` serves the web interface and prediction API. `base_app.py` and `endpoint.py` are early examples with placeholder responses.
+- `data/` contains the source CSV files and prepared splits. Both the notebook and training code read `data/Training.csv` from the repository root.
+- `disease_prediction/` contains the training pipeline. `outputs/` holds model files, evaluation plots and class mappings.
+- `docs/` contains the report, presentation and [model comparison](docs/models_comparison.md).
+- `templates/` and `static/` contain the interface. `streamlit_app.py` is an optional client.
 
----
+## Evaluation
 
-## 🤖 Model
-
-**Final model: Random Forest Classifier**
-
-Selected over other models for the following reasons:
-
-- **Robustness** - averages multiple decision trees, reducing overfitting
-- **Feature Importance** - reveals which symptoms drive each prediction
-- **Generalization** - reliable on unseen data, critical for healthcare use cases
-- **Scalability** - handles large datasets with mixed feature types efficiently
+This is a classroom classification exercise. The reported scores describe this dataset only and do not establish clinical accuracy. Check for duplicate symptom patterns across splits before interpreting the results.
 
 ### Benchmark Results
 
@@ -83,108 +52,27 @@ All models were evaluated on the symptom-disease dataset:
 | SVM | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 |
 | XGBoost | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 |
 
-> Perfect scores reflect a well-structured, clean symptom-disease dataset. Random Forest was chosen for its interpretability and robustness in production scenarios.
+See the [recorded metrics](outputs/model_comparison.csv) for cross-validation means and standard deviations.
 
 ---
 
-## 🛠️ Tech Stack
+## Run locally
 
-| Layer | Technology |
-|---|---|
-| Backend | Python, Flask |
-| ML | scikit-learn, XGBoost, LightGBM |
-| Data | pandas, numpy, scipy |
-| Visualization | matplotlib, seaborn, plotly |
-| Model Persistence | joblib, pickle |
-| Frontend | HTML5, CSS3, JavaScript |
-| Email | Gmail SMTP (App Password) |
+From the repository root, use Python 3.12 and activate a fresh virtual environment.
 
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Python 3.10+
-- pip
-
-### Installation
-
-```bash
-git clone https://github.com/n-a-n-d-a-n/disease-prediction-system.git
-cd disease-prediction-system
-pip install -r requirements.txt
+```sh
+python -m venv .venv
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+# macOS or Linux
+# source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests
+python -m flask --app predict_logic run --host 127.0.0.1
 ```
 
-### Running Locally
+Open http://127.0.0.1:5000/. Only load model files from a trusted checkout. The tests use a substitute model and check feature ordering, missing features and unavailable-model handling.
 
-```bash
-python base_app.py
-```
+## API
 
-Open `http://localhost:5000` in your browser.
-
-### Email Configuration (optional)
-
-To enable the contact form email feature, set these as environment variables:
-
-```bash
-SENDER_EMAIL=your_email@gmail.com
-SENDER_PASSWORD=your_gmail_app_password
-```
-
-> Use a [Gmail App Password](https://support.google.com/accounts/answer/185833), not your actual Gmail password. Never hardcode credentials in source code.
-
----
-
-## 🌐 API Reference
-
-### `GET /symptoms`
-Returns the list of all available symptoms.
-
-```json
-{
-  "symptoms": ["itching", "skin_rash", "nodal_skin_eruptions", ...]
-}
-```
-
-### `POST /predict`
-Predicts a disease based on provided symptoms.
-
-**Request body:**
-```json
-{
-  "symptoms": ["fever", "cough", "fatigue"]
-}
-```
-
-**Response:**
-```json
-{
-  "disease": "Common Cold",
-  "confidence": 0.94
-}
-```
-
----
-
-## 📦 Deployment
-
-This app is deployed on **Render** (free tier).
-
-To deploy your own instance:
-
-1. Push the repo to GitHub
-2. Go to [render.com](https://render.com) → New → Web Service
-3. Connect your repo
-4. Set:
-   - **Build Command:** `pip install -r requirements.txt`
-   - **Start Command:** `gunicorn base_app:app`
-5. Add `SENDER_EMAIL` and `SENDER_PASSWORD` under Environment Variables
-6. Deploy
-
----
-
-## 📄 License
-
-MIT License — feel free to use, modify, and distribute.
+Call `GET /symptoms` for the accepted column names. Send a JSON object such as `{"itching": 1, "skin_rash": 1}` to `POST /predict`. Omitted features default to zero. A successful response includes the normalized `input` and the model's `prediction`. Use synthetic inputs only.

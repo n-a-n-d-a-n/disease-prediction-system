@@ -14,7 +14,7 @@ from flask_cors import CORS
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 MODEL_PATH = os.path.join(BASE_DIR, "outputs", "models", "best_model.joblib")
-TRAIN_CSV = os.path.join(BASE_DIR, "Training.csv")
+TRAIN_CSV = os.path.join(BASE_DIR, "data", "Training.csv")
 
 app = Flask(__name__, template_folder="templates", static_folder="static")
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "dev-only-change-me")
@@ -35,7 +35,7 @@ encoder = None
 
 if os.path.exists(TRAIN_CSV):
     try:
-        training_data = pd.read_csv(TRAIN_CSV)
+        training_data = pd.read_csv(TRAIN_CSV).dropna(axis=1, how="all")
         if "prognosis" in training_data.columns:
             feature_cols = training_data.drop("prognosis", axis=1).columns.tolist()
             encoder = LabelEncoder()
