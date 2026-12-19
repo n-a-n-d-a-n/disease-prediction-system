@@ -67,7 +67,7 @@ See the [recorded metrics](outputs/model_comparison.csv) for cross-validation me
 
 ## Run locally
 
-From the repository root, use Python 3.12 and activate a fresh virtual environment.
+From the repository root, use Python 3.11 (as pinned in `.python-version`) or 3.12 and activate a fresh virtual environment.
 
 Create the environment with `python -m venv .venv`. Activate it with `.\.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` in Bash. Then run
 
